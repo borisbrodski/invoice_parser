@@ -1,0 +1,236 @@
+TeslaSC:
+  detection:
+    filename_contains: ["Tesla-SuperCharger"]
+    keywords: ["SuperCharger"]
+  extractor: tesla-sc
+  fields:
+    date:
+      - search-line: "Rechnungsdatum"
+      - extract: "\\d{4}/\\d{2}/\\d{2}|\\d{2}\\.\\d{2}\\.\\d{4}"
+        date-format: "%Y/%m/%d"
+    brutto:
+      - search-line: "Gesamtbetrag"
+      - extract: "([\\d.,]+)"
+        number: en
+    price:
+      - search-line: "Stromgebühr"
+      - extract: "([\\d.,]+) / kWh"
+        number: en
+    charge_amount:
+      - try:
+        - search-line: "Stromgebühr"
+        - extract: "/ kWh ([\\d.,]+) kWh"
+          number: en
+      - try:
+        - search-line: "Event-Datum"
+        - go-down: 2
+        - extract: ".+"
+          number: en
+
+    is_germany:
+      - search-line: "Tesla Germany"
+      - extract: "Tesla Germany"
+
+TeslaConnectivity:
+  detection:
+    filename_contains: ["Tesla Premium-Konnektivität"]
+    keywords: ["Premium-Konnektivität"]
+  extractor: tesla-connectivity
+  fields:
+    date:
+      - search-line: "Rechnungsdatum"
+      - extract: "\\d{4}/\\d{2}/\\d{2}|\\d{2}\\.\\d{2}\\.\\d{4}"
+        date-format: "%Y/%m/%d"
+    brutto:
+      - search-line: "Gesamtbetrag"
+      - extract: "([\\d.,]+)"
+        number: en
+    netto:
+      - search-line: "Premium-Konnektivität"
+      - extract: "([\\d.,]+)"
+        match: 1
+        number: en
+    vat_rate:
+      - search-line: "Premium-Konnektivität"
+      - extract:
+          regex: "([\\d.,]+)"
+          match: 3
+        number: en
+    vat_amount:
+      - search-line: "Gesamtsumme Steuern"
+      - extract: "([\\d.,]+)"
+        number: en
+
+PayByPhone:
+  detection:
+    filename_contains: ["PayByPhone"]
+    keywords: ["PayByPhone"]
+  extractor: pay-by-phone
+  fields:
+    date1:
+      - search-line: "=== Page 2 ==="
+      - search-line: "Rechnungsdatum"
+      - extract: "\\d{4}/\\d{2}/\\d{2}|\\d{2}\\.\\d{2}\\.\\d{4}"
+        date-format: auto
+    brutto1:
+      - search-line: "=== Page 2 ==="
+      - search-line: "Gesamt"
+      - extract: "[\\d.,]+"
+        number: de
+    vat_rate1:
+      - search-line: "=== Page 2 ==="
+      - search-line: "MwSt."
+      - extract: "([\\d.,]+)%"
+        number: de
+    vat_amount1:
+      - search-line: "=== Page 2 ==="
+      - search-line: "MwSt."
+      - extract: "([\\d.,]+) €"
+        number: de
+    netto1:
+      - search-line: "=== Page 2 ==="
+      - search-line: "Netto"
+      - extract: "[\\d.,]+"
+        number: de
+    from1:
+      - search-line: "=== Page 2 ==="
+      - search-line: "Leistungsstart"
+      - extract: "Leistungsstart (.+) Uhr"
+    to1:
+      - search-line: "=== Page 2 ==="
+      - search-line: "Leistungsende"
+      - extract: "Leistungsende (.+) Uhr"
+
+    date2:
+      - try:
+        - search-line: "=== Page 3 ==="
+        - search-line: "Rechnungsdatum"
+        - extract: "\\d{4}/\\d{2}/\\d{2}|\\d{2}\\.\\d{2}\\.\\d{4}"
+          date-format: auto
+      - try:
+        - search-line: "=== Page 2 ==="
+        - search-line: "Rechnungsdatum"
+        - extract: "\\d{4}/\\d{2}/\\d{2}|\\d{2}\\.\\d{2}\\.\\d{4}"
+          date-format: auto
+    brutto2:
+      - search-line: "=== Page 3 ==="
+      - search-line: "Gesamt"
+      - extract: "[\\d.,]+"
+        number: de
+    vat_rate2:
+      - search-line: "=== Page 3 ==="
+      - search-line: "MwSt."
+      - extract: "([\\d.,]+)%"
+        number: de
+    vat_amount2:
+      - search-line: "=== Page 3 ==="
+      - search-line: "MwSt."
+      - extract: "([\\d.,]+) €"
+        number: de
+    netto2:
+      - search-line: "=== Page 3 ==="
+      - search-line: "Netto"
+      - extract: "[\\d.,]+"
+        number: de
+    from2:
+      - search-line: "=== Page 3 ==="
+      - search-line: "Leistungsstart"
+      - extract: "Leistungsstart (.+) Uhr"
+    to2:
+      - search-line: "=== Page 3 ==="
+      - search-line: "Leistungsende"
+      - extract: "Leistungsende (.+) Uhr"
+
+1&1:
+  detection:
+    filename_contains: ["1&1"]
+    keywords: ["Übersicht 1&1 Telecom GmbH"]
+  extractor: one-and-one
+  fields:
+    date:
+      - search-line: "Rechnungsdatum"
+      - extract: "\\d{2}\\.\\d{2}\\.\\d{4}"
+        date-format: auto
+    bruttoMobile:
+      - search-line: "31703311"
+      - extract: "31703311\\s+([\\d.,]+)"
+        number: de
+    bruttoDSL:
+      - search-line: "15796439"
+      - extract: "15796439\\s+([\\d.,]+)"
+        number: de
+
+Ionos:
+  detection:
+    filename_contains: ["ionos"]
+    keywords: ["IONOS SE"]
+  extractor: ionos
+  fields:
+    date:
+      - search-line: "Rechnungsdatum"
+      - extract: "\\d{2}\\.\\d{2}\\.\\d{4}"
+        date-format: auto
+    brutto:
+      - search-line: "Zu zahlender Betrag"
+      - extract: "[\\d.,]+"
+        number: de
+    vat_rate:
+      - search-line: "\\+ Mehrwertsteuer"
+      - extract: "\\(([\\d.,]+)"
+        number: de
+    vat_amount:
+      - search-line: "\\+ Mehrwertsteuer"
+      - extract: "\\)\\s*([\\d.,]+)"
+        number: de
+    netto:
+      - search-line: "Zwischensumme Netto"
+      - extract: "\\)\\s*([\\d.,]+)"
+        number: de
+
+MeineRechnung:
+  detection:
+    filename_contains: ["Rechnung-"]
+    keywords: ["IT-Freelancer"]
+  extractor: meine-rechnung
+  fields:
+    invoice_number:
+      - search-line: "RECHNUNG Nr"
+      - extract: "[\\d]+"
+        number: de
+    customer:
+      - search-line: "Kunde:"
+      - extract: "Kunde: (.+),"
+    date:
+      - search-line: "133/5038/2260"
+      - extract: "133/5038/2260 (.+)"
+        date-format: auto
+    brutto:
+      - search-line: "Summe brutto"
+      - extract: "Summe brutto [\\d.,]+ "
+        number: de
+    vat_rate:
+      - search-line: "^UST "
+      - extract: "UST ([\\d.,]+)%"
+        number: de
+    vat_amount:
+      - search-line: "^- Ionos {date.strftime('%Y/%m')}UST "
+      - extract: "UST [\\d.,]+% ([\\d.,]+)"
+        number: de
+    netto:
+      - search-line: "Summe netto"
+      - extract: "([\\d.,]+)[^\\d]+$"
+        number: de
+Grok:
+  detection:
+    filename_contains: ["Grok-"]
+    keywords: ["SuperGrok"]
+  extractor: grok
+  fields:
+    date:
+      - search-line: "Date of issue"
+      - extract: "Date of issue (.+)"
+        date-format: auto
+    brutto_dollar:
+      - search-line: "Total"
+      - extract: "[\\d.,]+"
+        number: en
